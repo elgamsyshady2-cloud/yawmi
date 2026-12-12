@@ -1,18 +1,19 @@
 {
-  "name": "متابعة يومي",
+  "name": "يومي — متابعة يومية",
   "short_name": "يومي",
-  "description": "متابعة الصلوات والقرآن والأكل والشغل والرياضة والنوم يوم بيوم",
+  "description": "متابعة الصلوات والحفظ والمراجعة والأكل والشغل والرياضة والنوم، مع جدول النهاردة وأذكار وتسبيح وتقويم شهري.",
   "lang": "ar",
   "dir": "rtl",
-  "id": "./",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait",
-  "background_color": "#f5f3ee",
-  "theme_color": "#f5f3ee",
+  "background_color": "#f2eee4",
+  "theme_color": "#181712",
+  "categories": ["lifestyle", "productivity"],
   "icons": [
-    {"src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
-    {"src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"}
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
   ]
 }
