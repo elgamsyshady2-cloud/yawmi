@@ -1,6 +1,6 @@
 /* يومي — service worker
    Bump CACHE when the app shell changes. v6 = merged build (features + redesign). */
-var CACHE = 'yawmi-cairo2';
+var CACHE = 'yawmi-cairo8';
 var SHELL = [
   './',
   './index.html'
@@ -33,7 +33,7 @@ self.addEventListener('fetch', function (e) {
 
   if (req.mode === 'navigate') {
     e.respondWith(
-      fetch(req).then(function (res) {
+      fetch(req, {cache:'no-store'}).then(function (res) {
         var copy = res.clone();
         caches.open(CACHE).then(function (c) { c.put('./index.html', copy); });
         return res;
