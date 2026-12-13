@@ -1,15 +1,19 @@
 /* يومي — service worker
    Bump CACHE when the app shell changes. v6 = merged build (features + redesign). */
-var CACHE = 'yawmi-cairo13';
+var CACHE = 'yawmi-cairo14';
 var SHELL = [
   './',
-  './index.html'
+  './index.html',
+  './manifest.webmanifest',
+  './icon-192.png',
+  './icon-512.png',
+  './apple-touch-icon.png'
 ];
 
 self.addEventListener('install', function (e) {
   e.waitUntil(
     caches.open(CACHE).then(function (c) {
-      return c.addAll(SHELL).catch(function () { return c.addAll(['./', './index.html']); });
+      return Promise.all(SHELL.map(function (u) { return c.add(u).catch(function () {}); }));
     }).then(function () { return self.skipWaiting(); })
   );
 });
@@ -32,15 +36,17 @@ self.addEventListener('fetch', function (e) {
   if (url.origin !== location.origin) return;
 
   if (req.mode === 'navigate') {
+    /* الشبكة أولاً بمهلة ٣ ثواني، وبعدها الكاش (عشان يفتح بسرعة حتى لو النت ضعيف) */
+    var net = fetch(req, {cache:'no-store'}).then(function (res) {
+      if (res && res.ok) { var copy = res.clone(); caches.open(CACHE).then(function (c) { c.put('./index.html', copy); }); }
+      return res;
+    });
+    var wait = new Promise(function (r) { setTimeout(function () { r(null); }, 3000); });
     e.respondWith(
-      fetch(req, {cache:'no-store'}).then(function (res) {
-        var copy = res.clone();
-        caches.open(CACHE).then(function (c) { c.put('./index.html', copy); });
-        return res;
+      Promise.race([net, wait]).then(function (res) {
+        return res || caches.match('./index.html').then(function (r) { return r || net; });
       }).catch(function () {
-        return caches.match('./index.html').then(function (r) {
-          return r || caches.match('./');
-        });
+        return caches.match('./index.html').then(function (r) { return r || caches.match('./'); });
       })
     );
     return;
