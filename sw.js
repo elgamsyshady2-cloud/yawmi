@@ -1,6 +1,6 @@
 /* يومي — service worker
    Bump CACHE when the app shell changes. v6 = merged build (features + redesign). */
-var CACHE = 'yawmi-cairo15';
+var CACHE = 'yawmi-cairo16';
 var SHELL = [
   './',
   './index.html',

@@ -345,16 +345,20 @@ body.auth #app{padding-bottom:0}
 /* خانات الإدخال الحر */
 .tcus{margin-top:12px}.tcus span{display:block;font-size:13px;color:var(--ink2);margin-bottom:6px}.tcus .tfield{margin-top:0}
 @keyframes yup{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@keyframes sfail{to{opacity:0;visibility:hidden}}
 @keyframes ypop{from{opacity:0;transform:scale(.7)}to{opacity:1;transform:none}}
 .auth .authh,.auth .authc{animation:yup .5s ease both}.auth .authc{animation-delay:.08s}
 .btn:active,.chip:active{transform:scale(.97)}
-#splash{position:fixed;inset:0;z-index:200;background:#100E0B;display:grid;place-items:center;transition:opacity .45s,visibility .45s}
+#splash{pointer-events:none;animation:sfail .01s linear 2.2s forwards;position:fixed;inset:0;z-index:200;background:#100E0B;display:grid;place-items:center;transition:opacity .45s,visibility .45s}
 #splash img{width:112px;height:112px;border-radius:28px;animation:ypop .8s cubic-bezier(.3,1.3,.5,1) both}
 #splash.out{opacity:0;visibility:hidden}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
+<script>(function(){function show(m){var d=document.getElementById('yerr');if(!d){d=document.createElement('div');d.id='yerr';d.style.cssText='position:fixed;left:8px;right:8px;bottom:8px;z-index:300;background:#7a1f1f;color:#fff;padding:10px 12px;border-radius:12px;font:12px/1.5 monospace;direction:ltr;white-space:pre-wrap;max-height:40vh;overflow:auto';d.onclick=function(){d.remove();};(document.body||document.documentElement).appendChild(d);}d.textContent+=m+'\n';}
+window.addEventListener('error',function(e){show((e.message||'error')+' @'+(e.lineno||'')+':'+(e.colno||''));});
+window.addEventListener('unhandledrejection',function(e){show('promise: '+((e.reason&&e.reason.message)||e.reason));});})();</script>
 <div id="splash"><img src="icon-192.png" alt=""></div>
 <div id="app"></div>
 <script>
@@ -451,7 +455,7 @@ var PR=[['fajr','الفجر'],['dhuhr','الظهر'],['asr','العصر'],['magh
 
 /* ---------- storage ---------- */
 var KEY='yawmi_v2',OLD_S='daily_tracker_settings_v1',OLD_D='daily_tracker_v1';
-var BUILD='yawmi-cairo15 · 13 ديسمبر';
+var BUILD='yawmi-cairo16 · 13 ديسمبر';
 function load(k,d){try{var s=localStorage.getItem(k);return s?JSON.parse(s):d;}catch(e){return d;}}
 /* كل تغيير بيتحفظ في وقته، من غير تأجيل */
 var RESTORING=false;
