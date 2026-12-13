@@ -1,14 +1,9 @@
 /* يومي — service worker
    Bump CACHE when the app shell changes. v6 = merged build (features + redesign). */
-var CACHE = 'yawmi-v6';
+var CACHE = 'yawmi-cairo';
 var SHELL = [
   './',
-  './index.html',
-  './manifest.webmanifest',
-  './icon-192.png',
-  './icon-512.png',
-  './apple-touch-icon.png',
-  './favicon.ico'
+  './index.html'
 ];
 
 self.addEventListener('install', function (e) {
