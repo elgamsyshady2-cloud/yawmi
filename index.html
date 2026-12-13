@@ -342,6 +342,8 @@ body.auth #app{padding-bottom:0}
 .tpick .chip{height:38px}
 .bli.past{opacity:.82}
 .pill2.warn{color:var(--clay);border-color:rgba(196,122,74,.45);background:rgba(196,122,74,.10)}
+/* خانات الإدخال الحر */
+.tcus{margin-top:12px}.tcus span{display:block;font-size:13px;color:var(--ink2);margin-bottom:6px}.tcus .tfield{margin-top:0}
 @keyframes yup{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
 @keyframes ypop{from{opacity:0;transform:scale(.7)}to{opacity:1;transform:none}}
 .auth .authh,.auth .authc{animation:yup .5s ease both}.auth .authc{animation-delay:.08s}
@@ -449,7 +451,7 @@ var PR=[['fajr','الفجر'],['dhuhr','الظهر'],['asr','العصر'],['magh
 
 /* ---------- storage ---------- */
 var KEY='yawmi_v2',OLD_S='daily_tracker_settings_v1',OLD_D='daily_tracker_v1';
-var BUILD='yawmi-cairo14 · 13 ديسمبر';
+var BUILD='yawmi-cairo15 · 13 ديسمبر';
 function load(k,d){try{var s=localStorage.getItem(k);return s?JSON.parse(s):d;}catch(e){return d;}}
 /* كل تغيير بيتحفظ في وقته، من غير تأجيل */
 var RESTORING=false;
@@ -518,6 +520,11 @@ if(S.profile.asr){CFG.asr=S.profile.asr;}
 /* ---------- day engine ---------- */
 function isWork(p){return p.role==='employee'||p.role==='both'||p.role==='freelance';}
 function hasStudy(p){return p.role==='student'||p.role==='both';}
+function cust(v,def){var n=hmNum(v);return n===null?def:n;}
+function tIn(k,v){return '<div class="tcus"><span>أو حدد ميعاد بالظبط</span><input class="tfield" type="time" dir="ltr" data-k="'+k+'" value="'+esc(v||'')+'"></div>';}
+function nIn(k,v,pre,mx,lbl,st){var cu=(pre.indexOf(Number(v))>-1)?'':(v||'');st=st||1;return '<div class="tcus"><span>'+lbl+'</span><input class="tfield" type="number" inputmode="decimal" dir="ltr" data-nk="'+k+'" min="'+st+'" max="'+mx+'" step="'+st+'" value="'+esc(cu)+'"></div>';}
+function syncChips(k,v){document.querySelectorAll('.chip[data-k="'+k+'"]').forEach(function(c){c.classList.toggle('on',c.dataset.v===String(v));});}
+function setMealT(i,v){W.d.meals=W.d.meals||{};W.d.meals.times=W.d.meals.times||{};W.d.meals.customTime=W.d.meals.customTime||{};W.d.meals.times['p'+(i+1)]=v;W.d.meals.customTime['p'+(i+1)]=1;}
 function hmNum(v){var m=/^(\d{1,2}):(\d{2})$/.exec(v||'');if(!m)return null;var h=+m[1],mi=+m[2];if(h>23||mi>59)return null;return h+mi/60;}
 function partOf(h){
   if(h<0)return 'm';
@@ -607,7 +614,7 @@ function blocksFor(k){
     out.push({id:pr[0],t:'صلاة '+pr[1],s:pt[pr[0]],e:pt[pr[0]]+0.5,timed:1,kind:'pray'});
   });
   if(p.wird&&p.wird.parts&&p.wird.parts.length){
-    var ws=p.wird.when==='dhuhr'?pt.dhuhr+0.35:p.wird.when==='isha'?pt.isha+0.35:pt.fajr+0.4;
+    var ws=cust(p.wird.at,p.wird.when==='dhuhr'?pt.dhuhr+0.35:p.wird.when==='isha'?pt.isha+0.35:pt.fajr+0.4);
     out.push({id:'wird',t:'ورد القرآن',s:ws,e:ws+0.5,timed:1,kind:'wird',meta:p.wird.parts.join(' · ')});
   }
   for(var mi=0;mi<mealN();mi++){
@@ -623,11 +630,11 @@ function blocksFor(k){
     }
   }
   if(hasStudy(p)){
-    var stS=p.study.when==='afternoon'?15:p.study.when==='night'?21:18.5,stH=(p.study.hours||1);
+    var stS=cust(p.study.at,p.study.when==='afternoon'?15:p.study.when==='night'?21:18.5),stH=(p.study.hours||1);
     out.push({id:'study',t:'مذاكرة',s:stS,e:stS+stH,timed:1,kind:'study',meta:stH+' ساعة'});
   }
   if(p.extras&&p.extras.ex){
-    var exS=p.extras.exWhen==='morning'?7:p.extras.exWhen==='night'?20.5:17;
+    var exS=cust(p.extras.exAt,p.extras.exWhen==='morning'?7:p.extras.exWhen==='night'?20.5:17);
     out.push({id:'ex',t:'رياضة',s:exS,e:exS+0.75,timed:1,kind:'flex',meta:'٤٥ دقيقة'});
   }
   if(p.extras&&p.extras.read){
@@ -1092,10 +1099,10 @@ function SCREENS(){
         return '<button class="chip'+(t.indexOf(x)>-1?' on':'')+'" data-act="chip" data-k="study.topics" data-v="'+esc(x)+'" data-m="1">'+x+'</button>';}).join('')+'</div>'+
       '<label class="lbl">كام ساعة في اليوم؟</label><div class="chips g4">'+
       [[0.5,'نص ساعة'],[1,'ساعة'],[2,'ساعتين'],[3,'٣ ساعات']].map(function(o){
-        return '<button class="chip'+((d.study.hours===o[0])?' on':'')+'" data-act="chip" data-k="study.hours" data-v="'+o[0]+'" data-r="1">'+o[1]+'</button>';}).join('')+'</div>'+
+        return '<button class="chip'+((d.study.hours===o[0])?' on':'')+'" data-act="chip" data-k="study.hours" data-v="'+o[0]+'" data-r="1">'+o[1]+'</button>';}).join('')+'</div>'+nIn('study.hours',d.study.hours,[0.5,1,2,3],24,'أو اكتب عدد الساعات',0.5)+
       '<label class="lbl">إمتى بتذاكر؟</label><div class="chips g4">'+
       [['afternoon','بعد الظهر'],['evening','بعد العصر'],['night','بالليل']].map(function(o){
-        return '<button class="chip'+((d.study.when===o[0])?' on':'')+'" data-act="chip" data-k="study.when" data-v="'+o[0]+'" data-r="1">'+o[1]+'</button>';}).join('')+'</div>';
+        return '<button class="chip'+((d.study.when===o[0])?' on':'')+'" data-act="chip" data-k="study.when" data-v="'+o[0]+'" data-r="1">'+o[1]+'</button>';}).join('')+'</div>'+tIn('study.at',d.study.at);
   }});
   list.push({id:'mealsn',ch:1,html:function(){
     var n=mealN();
@@ -1114,7 +1121,7 @@ function SCREENS(){
         if(opts.indexOf(str)<0)opts.push(str);
       });
       h+='<label class="lbl">'+mealName(i)+'</label><div class="chips g4">'+opts.map(function(str){
-        return '<button class="chip'+((cur===str)?' on':'')+'" data-act="chip" data-k="meals.t.'+i+'" data-v="'+str+'" data-r="1">'+hmAr(hmNum(str))+'</button>';}).join('')+'</div>';
+        return '<button class="chip'+((cur===str)?' on':'')+'" data-act="chip" data-k="meals.t.'+i+'" data-v="'+str+'" data-r="1">'+hmAr(hmNum(str))+'</button>';}).join('')+'</div>'+tIn('meals.t.'+i,cur);
     }
     return h;
   }});
@@ -1125,10 +1132,10 @@ function SCREENS(){
         return '<button class="chip'+(e[o[0]]?' on':'')+'" data-act="chip" data-k="extras.'+o[0]+'" data-v="1" data-m="1">'+o[1]+'</button>';}).join('')+
         '<button class="chip'+(Object.keys(e).filter(function(x){return e[x]&&x.indexOf('ex')!==0;}).length?'':' on')+'" data-act="chip" data-k="extras.none" data-v="1" data-r="1">مفيش</button></div>'+
       (e.ex?'<label class="lbl">كام مرة في الأسبوع؟</label><div class="chips g4">'+
-        [2,3,4].map(function(n){return '<button class="chip'+((e.exTimes===n)?' on':'')+'" data-act="chip" data-k="extras.exTimes" data-v="'+n+'" data-r="1">'+(n===4?'٤+':n)+'</button>';}).join('')+'</div>'+
+        [2,3,4].map(function(n){return '<button class="chip'+((e.exTimes===n)?' on':'')+'" data-act="chip" data-k="extras.exTimes" data-v="'+n+'" data-r="1">'+(n===4?'٤+':n)+'</button>';}).join('')+'</div>'+nIn('extras.exTimes',e.exTimes,[2,3,4],7,'أو اكتب عدد المرات')+
         '<label class="lbl">إمتى؟</label><div class="chips g4">'+
         [['morning','الصبح'],['evening','بعد الشغل'],['night','بالليل']].map(function(o){
-          return '<button class="chip'+((e.exWhen===o[0])?' on':'')+'" data-act="chip" data-k="extras.exWhen" data-v="'+o[0]+'" data-r="1">'+o[1]+'</button>';}).join('')+'</div>':'')+
+          return '<button class="chip'+((e.exWhen===o[0])?' on':'')+'" data-act="chip" data-k="extras.exWhen" data-v="'+o[0]+'" data-r="1">'+o[1]+'</button>';}).join('')+'</div>'+tIn('extras.exAt',e.exAt):'')+
       (e.read?'<label class="lbl">القراية إمتى؟</label><div class="chips g4">'+
         [['morning','الصبح'],['evening','بعد العصر'],['night','بالليل']].map(function(o){
           return '<button class="chip'+((e.readWhen===o[0])?' on':'')+'" data-act="chip" data-k="extras.readWhen" data-v="'+o[0]+'" data-r="1">'+o[1]+'</button>';}).join('')+'</div>':'');
@@ -1147,8 +1154,8 @@ function SCREENS(){
     return '<h2 class="t-title">بتنام إمتى؟</h2><p class="hint">النوم أهم من أي حاجة تانية في اليوم</p>'+
       '<div class="chips g4">'+[['22:00','١٠'],['23:00','١١'],['00:00','١٢'],['01:00','بعد ١']].map(function(o){
         return '<button class="chip'+((d.sleep.bed===o[0])?' on':'')+'" data-act="chip" data-k="sleep.bed" data-v="'+o[0]+'" data-r="1">'+o[1]+'</button>';}).join('')+'</div>'+
-      '<label class="lbl">بتصحى إمتى؟</label><div class="chips g4">'+[['04:30','٤:٣٠'],['05:00','٥'],['06:00','٦'],['07:00','٧']].map(function(o){
-        return '<button class="chip'+((d.sleep.wake===o[0])?' on':'')+'" data-act="chip" data-k="sleep.wake" data-v="'+o[0]+'" data-r="1">'+o[1]+'</button>';}).join('')+'</div>';
+      ''+tIn('sleep.bed',d.sleep.bed)+'<label class="lbl">بتصحى إمتى؟</label><div class="chips g4">'+[['04:30','٤:٣٠'],['05:00','٥'],['06:00','٦'],['07:00','٧']].map(function(o){
+        return '<button class="chip'+((d.sleep.wake===o[0])?' on':'')+'" data-act="chip" data-k="sleep.wake" data-v="'+o[0]+'" data-r="1">'+o[1]+'</button>';}).join('')+'</div>'+tIn('sleep.wake',d.sleep.wake);
   }});
   list.push({id:'wird',ch:2,html:function(){
     var w=d.wird,parts=['حفظ','مراجعة','حلقة','قراية / تفسير'];
@@ -1158,9 +1165,9 @@ function SCREENS(){
         '<button class="chip'+(w.parts.indexOf('none')>-1?' on':'')+'" data-act="chip" data-k="wird.parts" data-v="none" data-r="1">مش مرتب دلوقتي</button></div>'+
       '<label class="lbl">كام في اليوم؟</label><div class="chips g4">'+
       [[1,'صفحة'],[3,'٢–٣ صفحات'],[5,'ربع جزء'],[10,'نص جزء'],[20,'جزء']].map(function(o){
-        return '<button class="chip'+((w.amount===o[0])?' on':'')+'" data-act="chip" data-k="wird.amount" data-v="'+o[0]+'" data-r="1">'+o[1]+'</button>';}).join('')+'</div>'+
+        return '<button class="chip'+((w.amount===o[0])?' on':'')+'" data-act="chip" data-k="wird.amount" data-v="'+o[0]+'" data-r="1">'+o[1]+'</button>';}).join('')+'</div>'+nIn('wird.amount',w.amount,[1,3,5,10,20],200,'أو اكتب عدد الصفحات')+
       '<label class="lbl">إمتى تحبه؟</label><div class="chips g4">'+[['fajr','بعد الفجر'],['dhuhr','بعد الظهر'],['isha','بعد العشا'],['any','مرن']].map(function(o){
-        return '<button class="chip'+((w.when===o[0])?' on':'')+'" data-act="chip" data-k="wird.when" data-v="'+o[0]+'" data-r="1">'+o[1]+'</button>';}).join('')+'</div>';
+        return '<button class="chip'+((w.when===o[0])?' on':'')+'" data-act="chip" data-k="wird.when" data-v="'+o[0]+'" data-r="1">'+o[1]+'</button>';}).join('')+'</div>'+tIn('wird.at',w.at);
   }});
   list.push({id:'asr',ch:2,noSkip:1,html:function(){
     return '<h2 class="t-title">وقت العصر بيتحسب إزاي؟</h2><p class="hint">ده بيغيّر ميعاد العصر بس، مش باقي الصلوات</p>'+
@@ -1234,6 +1241,7 @@ function chipTap(b){
       if(W.d.birth.d&&Number(W.d.birth.d)>mx)W.d.birth.d=mx;
     }
   }
+  if(k==='wird.when')W.d.wird.at='';if(k==='study.when')W.d.study.at='';if(k==='extras.exWhen')W.d.extras.exAt='';
   buzz();syncProfile();renderSetup();
 }
 function previewHTML(){
@@ -1262,7 +1270,16 @@ function renderSetup(){
   $('#app').innerHTML='<div class="scr">'+dots+'<div class="body"><div class="scrw">'+body+'</div></div>'+bar+'</div>';
   if(cur.id==='gender'){var nm=$('#nm');if(nm)nm.addEventListener('input',function(){W.d.name=nm.value;syncProfile();});}
   var times=document.querySelectorAll('input[type="time"][data-k]');
-  times.forEach(function(t){t.addEventListener('change',function(){setW(t.dataset.k,t.value);syncProfile();});});
+  times.forEach(function(t){t.addEventListener('change',function(){var k=t.dataset.k;
+    if(!t.value&&(k.indexOf('sleep.')===0||k.indexOf('meals.t.')===0))return;
+    if(k.indexOf('meals.t.')===0)setMealT(Number(k.split('.')[2]),t.value);else setW(k,t.value);
+    syncProfile();
+    syncChips(k,t.value);
+  });});
+  document.querySelectorAll('input[data-nk]').forEach(function(t){t.addEventListener('change',function(){
+    var n=parseFloat(String(t.value).replace(',','.'));if(!(n>0)||n>Number(t.max))return;
+    setW(t.dataset.nk,n);syncProfile();syncChips(t.dataset.nk,n);
+  });});
   window.scrollTo(0,0);
 }
 function setupNext(){
