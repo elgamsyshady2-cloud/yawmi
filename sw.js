@@ -3,17 +3,13 @@
 var CACHE = 'yawmi-cairo17';
 var SHELL = [
   './',
-  './index.html',
-  './manifest.webmanifest',
-  './icon-192.png',
-  './icon-512.png',
-  './apple-touch-icon.png'
+  './index.html'
 ];
 
 self.addEventListener('install', function (e) {
   e.waitUntil(
     caches.open(CACHE).then(function (c) {
-      return Promise.all(SHELL.map(function (u) { return c.add(u).catch(function () {}); }));
+      return c.addAll(SHELL).catch(function () { return c.addAll(['./', './index.html']); });
     }).then(function () { return self.skipWaiting(); })
   );
 });
@@ -36,17 +32,15 @@ self.addEventListener('fetch', function (e) {
   if (url.origin !== location.origin) return;
 
   if (req.mode === 'navigate') {
-    /* الشبكة أولاً بمهلة ٣ ثواني، وبعدها الكاش (عشان يفتح بسرعة حتى لو النت ضعيف) */
-    var net = fetch(req, {cache:'no-store'}).then(function (res) {
-      if (res && res.ok) { var copy = res.clone(); caches.open(CACHE).then(function (c) { c.put('./index.html', copy); }); }
-      return res;
-    });
-    var wait = new Promise(function (r) { setTimeout(function () { r(null); }, 3000); });
     e.respondWith(
-      Promise.race([net, wait]).then(function (res) {
-        return res || caches.match('./index.html').then(function (r) { return r || net; });
+      fetch(req, {cache:'no-store'}).then(function (res) {
+        var copy = res.clone();
+        caches.open(CACHE).then(function (c) { c.put('./index.html', copy); });
+        return res;
       }).catch(function () {
-        return caches.match('./index.html').then(function (r) { return r || caches.match('./'); });
+        return caches.match('./index.html').then(function (r) {
+          return r || caches.match('./');
+        });
       })
     );
     return;
